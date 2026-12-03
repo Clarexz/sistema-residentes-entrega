@@ -1,0 +1,194 @@
+# Integración continua: compila y prueba el backend en Linux y en Windows, y arma el instalador.
+# Cubre los pasos de "Verificación en Windows" de docs/guia-desarrollo.md en cada PR.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  release:            # por si GitHub no dispara el push de una etiqueta creada desde Releases
+    types: [published]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux · backend y pruebas con MySQL
+    runs-on: ubuntu-24.04
+    env:
+      SR_TEST_MYSQL_HOST: localhost
+      SR_TEST_MYSQL_USUARIO: sr_app
+      SR_TEST_MYSQL_CONTRASENA: ci-sr-app-2026
+      SR_TEST_MYSQL_ADMIN_USUARIO: root
+      SR_TEST_MYSQL_ADMIN_CONTRASENA: root
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build libgtest-dev \
+            libmysqlcppconn-dev libssl-dev
+
+      # La imagen trae MySQL 8.0 con root/root. Se prepara igual que en db/README.md.
+      - name: MySQL de prueba
+        run: |
+          sudo systemctl start mysql.service
+          mysql -uroot -proot <<'SQL'
+          CREATE DATABASE sr_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+          CREATE USER 'sr_app'@'localhost' IDENTIFIED BY 'ci-sr-app-2026';
+          GRANT ALL PRIVILEGES ON sr_test.* TO 'sr_app'@'localhost';
+          SQL
+
+      - name: Configurar
+        run: cmake --preset linux-core
+      - name: Compilar
+        run: cmake --build --preset linux-core
+      - name: Pruebas
+        run: ctest --preset linux-core
+
+  windows:
+    name: Windows · MSVC, vcpkg static-md e instalador
+    runs-on: windows-2022
+    permissions:
+      contents: write   # solo para publicar el release en una etiqueta
+    env:
+      VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}\vcpkg-cache,readwrite
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: vcpkg
+        shell: pwsh
+        run: |
+          "VCPKG_ROOT=$env:VCPKG_INSTALLATION_ROOT" | Out-File -Append $env:GITHUB_ENV
+          New-Item -ItemType Directory -Force vcpkg-cache | Out-Null
+          git -C $env:VCPKG_INSTALLATION_ROOT rev-parse HEAD | Out-File vcpkg-commit.txt
+
+      # mysql-connector-cpp tarda en compilar la primera vez; los binarios quedan en caché.
+      - name: Caché de vcpkg
+        uses: actions/cache@v4
+        with:
+          path: vcpkg-cache
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'vcpkg-commit.txt') }}
+          restore-keys: vcpkg-${{ runner.os }}-
+
+      - name: Configurar (Debug)
+        shell: pwsh
+        run: |
+          cmake --preset windows-debug -DSR_BUILD_APP=OFF | Tee-Object configurar.log
+          if ($LASTEXITCODE -ne 0) { throw "cmake falló ($LASTEXITCODE)" }
+          if (-not (Select-String -Quiet -Path configurar.log -Pattern 'Servicios MySql\*: s')) {
+            throw 'Los servicios MySql* no se configuraron (falta Connector/C++ jdbc).'
+          }
+      - name: Compilar (Debug)
+        run: cmake --build --preset windows-debug
+      - name: Pruebas (las de MySQL se saltan sin servidor)
+        run: ctest --preset windows-debug
+
+      # Qt solo para la interfaz; el Debug de arriba compila y prueba el backend sin ella.
+      - name: Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Compilar (Release, con la interfaz)
+        shell: pwsh
+        run: |
+          cmake --preset windows-release -DSR_BUILD_APP=ON "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
+          if ($LASTEXITCODE -ne 0) { throw "cmake falló ($LASTEXITCODE)" }
+          cmake --build --preset windows-release
+          if ($LASTEXITCODE -ne 0) { throw "La compilación falló ($LASTEXITCODE)" }
+          # windeployqt (en app/CMakeLists.txt) deja las DLL de Qt junto al .exe.
+          foreach ($f in 'SistemaResidentes.exe', 'Qt6Core.dll', 'Qt6Widgets.dll', 'Qt6Svg.dll',
+                         'platforms\qwindows.dll') {
+            if (-not (Test-Path "build\windows-release\app\Release\$f")) { throw "Falta $f" }
+          }
+
+      # La app abre con el backend simulado (no hay config.ini aquí), guarda una imagen de cada
+      # pantalla y sale. Si truena o se queda colgada, el paso falla.
+      - name: La interfaz abre
+        shell: pwsh
+        run: |
+          $p = Start-Process -PassThru -FilePath build\windows-release\app\Release\SistemaResidentes.exe `
+                 -ArgumentList '--captura', "$PWD\capturas"
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'La app no terminó en 2 minutos.' }
+          if ($p.ExitCode -ne 0) { throw "La app salió con $($p.ExitCode)" }
+          $n = (Get-ChildItem capturas -Filter *.png -ErrorAction SilentlyContinue).Count
+          if ($n -eq 0) { throw 'La app no guardó ninguna captura.' }
+          "Capturas: $n"
+
+      - name: Prueba de flujos de la interfaz
+        shell: pwsh
+        run: |
+          $p = Start-Process -PassThru -FilePath build\windows-release\app\Release\SistemaResidentes.exe `
+                 -ArgumentList '--prueba' -RedirectStandardOutput prueba-flujos.txt
+          if (-not $p.WaitForExit(300000)) { $p.Kill(); throw 'La prueba de flujos no terminó en 5 minutos.' }
+          Get-Content prueba-flujos.txt -Encoding utf8
+          if ($p.ExitCode -ne 0) { throw "La prueba de flujos falló (código $($p.ExitCode))" }
+
+      - name: Subir capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: capturas/*.png
+          if-no-files-found: ignore
+
+      - name: sr_base responde
+        shell: pwsh
+        run: |
+          # Aquí se espera un código distinto de 0: que PowerShell no lo tome como error.
+          $PSNativeCommandUseErrorActionPreference = $false
+          & build\windows-release\core\Release\sr_base.exe
+          if ($LASTEXITCODE -ne 2) { throw "sr_base sin argumentos debía salir con 2 (salió $LASTEXITCODE)" }
+          exit 0
+
+      - name: Instalador
+        if: hashFiles('installer/setup.iss') != ''
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer\terceros | Out-Null
+          Invoke-WebRequest https://aka.ms/vs/17/release/vc_redist.x64.exe -OutFile installer\terceros\vc_redist.x64.exe
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          # En una etiqueta vX.Y.Z el instalador lleva esa versión.
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { $null }
+          if ($version) { & $iscc "/DAppVersion=$version" installer\setup.iss } else { & $iscc installer\setup.iss }
+          if ($LASTEXITCODE -ne 0) { throw "ISCC falló ($LASTEXITCODE)" }
+
+      - name: Subir instalador
+        if: hashFiles('installer/setup.iss') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: build/windows-release/instalador/*.exe
+          if-no-files-found: error
+
+      # Con una etiqueta vX.Y.Z se publica el release con el instalador ya probado por la CI. Si el
+      # release ya existe (se creó en GitHub junto con la etiqueta), solo se le adjunta el instalador.
+      - name: Publicar release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = Get-ChildItem build\windows-release\instalador\*.exe | Select-Object -First 1
+          gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:GITHUB_REF_NAME $exe.FullName --clobber --repo $env:GITHUB_REPOSITORY
+            if ($LASTEXITCODE -ne 0) { throw 'No se pudo adjuntar el instalador al release.' }
+            $notas = gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --json body --jq .body
+            if (-not $notas) { gh release edit $env:GITHUB_REF_NAME --notes-file installer\NOTAS-RELEASE.md --repo $env:GITHUB_REPOSITORY }
+          } else {
+            gh release create $env:GITHUB_REF_NAME $exe.FullName --repo $env:GITHUB_REPOSITORY `
+              --title "Sistema Residentes $env:GITHUB_REF_NAME" --notes-file installer\NOTAS-RELEASE.md
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo publicar el release.' }

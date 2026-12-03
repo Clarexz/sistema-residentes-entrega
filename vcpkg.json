@@ -1,0 +1,12 @@
+{
+  "name": "sistema-residentes",
+  "version-string": "0.1.0",
+  "dependencies": [
+    "gtest",
+    "openssl",
+    {
+      "name": "mysql-connector-cpp",
+      "features": [ "jdbc" ]
+    }
+  ]
+}

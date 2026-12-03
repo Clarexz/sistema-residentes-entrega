@@ -1,0 +1,268 @@
+/* Hoja de estilo de la app. Valores = nucleo/Estilo.h (docs/diseno-interfaz.md).
+   Regla 60/30/10: neutro #E8EDF4/#FFFFFF · marino #1B2A4A · acento #CDEB3A (solo acción principal y progreso).
+   Los widgets se estilizan por la propiedad "rol" (setProperty("rol", "...")).
+   Prohibido: puntos de color en estados, bordes o barras de acento en tarjetas, rayado en barras. */
+
+QMainWindow, QWidget[rol="fondo"], QStackedWidget, QScrollArea, QScrollArea > QWidget > QWidget { background: #E8EDF4; }
+QWidget { color: #1B2A4A; }
+QLabel { background: transparent; }
+QToolTip { background: #1B2A4A; color: #FFFFFF; border: none; padding: 6px 8px; border-radius: 6px; }
+QStatusBar { background: #1B2A4A; color: #FFFFFF; font-weight: 600; padding: 4px 12px; }
+
+/* ---------- Barras de desplazamiento finas ---------- */
+QScrollBar:vertical { background: transparent; width: 8px; margin: 2px; }
+QScrollBar::handle:vertical { background: #D3DBE7; border-radius: 4px; min-height: 40px; }
+QScrollBar::handle:vertical:hover { background: #B9C4D4; }
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { background: none; height: 0; }
+QScrollBar:horizontal { height: 0; }
+
+/* ======================= 30 · Sidebar ======================= */
+QFrame[rol="sidebar"] { background: #1B2A4A; border-radius: 20px; }
+QFrame[rol="sidebar"] QLabel { color: #FFFFFF; }
+QLabel[rol="logo"] { background: #CDEB3A; color: #1B2A4A; border-radius: 9px; font-weight: 700; font-size: 13px; }
+QLabel[rol="marcaTitulo"] { font-size: 15px; font-weight: 600; }
+QFrame[rol="sidebar"] QLabel[rol="marcaSub"] { color: #C9D3E6; font-size: 11.5px; }
+QScrollArea[rol="scrollSide"], QScrollArea[rol="scrollSide"] > QWidget > QWidget[rol="sidebarCont"], QScrollArea[rol="scrollSide"] > QWidget { background: transparent; }
+QScrollArea[rol="scrollSide"] QScrollBar:vertical { background: transparent; width: 6px; margin: 6px 1px 6px 0; }
+QScrollArea[rol="scrollSide"] QScrollBar::handle:vertical { background: rgba(255,255,255,0.28); border-radius: 3px; min-height: 30px; }
+QScrollArea[rol="scrollSide"] QScrollBar::handle:vertical:hover { background: rgba(255,255,255,0.45); }
+QFrame[rol="perfil"] { background: #2A3D66; border-radius: 14px; }
+QLabel[rol="perfilNombre"] { font-size: 13.5px; font-weight: 600; }
+QFrame[rol="sidebar"] QLabel[rol="perfilRol"] { color: #C9D3E6; font-size: 12px; }
+QPushButton[rol="icoSide"] { background: transparent; border: none; border-radius: 8px; padding: 0; }
+QPushButton[rol="icoSide"]:hover { background: rgba(255,255,255,0.08); }
+QFrame[rol="sidebar"] QLabel[rol="grupoSide"] { color: #C9D3E6; font-size: 11px; letter-spacing: 1px; }
+QPushButton[rol="nav"] {
+    text-align: left; padding: 10px 12px; border: none; border-radius: 11px;
+    color: #C9D3E6; background: transparent; font-size: 14px; font-weight: 400;
+}
+QPushButton[rol="nav"]:hover { background: rgba(255,255,255,0.06); color: #FFFFFF; }
+QPushButton[rol="nav"]:checked { background: #FFFFFF; color: #1B2A4A; font-weight: 600; }
+QFrame[rol="sidebar"] QLabel[rol="contadorSide"] {
+    background: #F0A531; color: #3A2500; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 0 6px;
+}
+QFrame[rol="okm"] { background: #2A3D66; border-radius: 16px; }
+QLabel[rol="okmTitulo"] { font-size: 14px; font-weight: 600; }
+QFrame[rol="sidebar"] QLabel[rol="okmTexto"] { color: #C9D3E6; font-size: 12.5px; }
+QPushButton[rol="okmBoton"] { background: #FFFFFF; color: #1B2A4A; border: none; border-radius: 10px; padding: 9px; font-weight: 600; font-size: 13px; }
+QPushButton[rol="okmBoton"]:hover { background: #F5F7FB; }
+
+/* ======================= Login (RF-01) ======================= */
+QFrame[rol="loginPanel"] { background: #1B2A4A; }
+QFrame[rol="loginPanel"] QLabel { color: #FFFFFF; }
+QFrame[rol="loginPanel"] QLabel[rol="logo"] { color: #1B2A4A; font-size: 17px; border-radius: 12px; }
+QLabel[rol="loginMarca"] { font-size: 20px; font-weight: 600; }
+QFrame[rol="loginPanel"] QLabel[rol="loginMarcaSub"] { color: #C9D3E6; font-size: 13.5px; }
+QFrame[rol="loginPanel"] QLabel[rol="loginFrase"] { font-size: 26px; font-weight: 600; }
+QFrame[rol="loginForm"] { background: #FFFFFF; }
+QLabel[rol="avisoModo"] { background: #F0A531; color: #3A2500; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600; }
+
+QMenu { background: #FFFFFF; border: 1px solid #D3DBE7; border-radius: 12px; padding: 6px; }
+QMenu::item { padding: 8px 14px 8px 10px; border-radius: 8px; color: #1B2A4A; }
+QMenu::item:selected { background: #F5F7FB; }
+QMenu::item:disabled { color: #7A86A0; }
+
+/* ======================= Jerarquía de texto ======================= */
+QLabel[rol="tituloPantalla"] { font-size: 30px; font-weight: 600; }
+QLabel[rol="subPantalla"]    { font-size: 14.5px; color: #5A6782; }
+QLabel[rol="tituloSeccion"]  { font-size: 18px; font-weight: 600; }
+QLabel[rol="subSeccion"], QLabel[rol="sub"] { font-size: 13.5px; color: #5A6782; }
+QLabel[rol="min"]   { font-size: 12.5px; color: #7A86A0; }
+QLabel[rol="fuerte"] { font-size: 14px; font-weight: 600; }
+QLabel[rol="dato"]  { font-size: 13.5px; }
+QLabel[rol="conteo"] { font-size: 13px; color: #5A6782; padding-left: 4px; }
+QLabel[rol="mono"]  { font-family: "Fira Code"; font-size: 12.5px; color: #7A86A0; }
+QLabel[rol="monoFecha"] { font-family: "Fira Code"; font-size: 12.5px; color: #5A6782; }
+QLabel[rol="error"] { font-size: 12.5px; color: #DE4146; }
+QLabel[rol="errorCaja"] { font-size: 13px; color: #FFFFFF; background: #DE4146; border-radius: 8px; padding: 8px 12px; }
+QLabel[rol="cita"] { font-size: 13px; background: #F5F7FB; border-radius: 8px; padding: 6px 10px; }
+
+/* ======================= 60 · Tarjetas ======================= */
+QFrame[rol="tarjeta"], QFrame[rol="tarjetaTarea"], QFrame[rol="barraCatalogo"], QFrame[rol="filaCatalogo"] {
+    background: #FFFFFF; border: 1px solid #D3DBE7; border-radius: 18px;
+}
+QFrame[rol="filaCatalogo"] { border-radius: 16px; }
+QFrame[rol="barraCatalogo"] { border-radius: 14px; }
+QFrame[rol="tarjetaTarea"]:hover, QFrame[rol="tarjetaTarea"]:focus { border: 1px solid #9FAEC4; }
+QFrame[rol="linea"] { background: #D3DBE7; border: none; }
+
+QLabel[rol="cajaIcono"] { background: #F5F7FB; border: 1px solid #D3DBE7; border-radius: 12px; }
+QLabel[rol="cajaIcono"][variante="aviso"] { background: #F0A531; border-color: #F0A531; }
+QLabel[rol="cajaIcono"][variante="error"] { background: #DE4146; border-color: #DE4146; }
+QLabel[rol="cifra"] { font-size: 38px; font-weight: 600; }
+QLabel[rol="unidad"] { font-size: 14px; color: #5A6782; }
+QLabel[rol="fraseTarea"] { font-size: 15.5px; font-weight: 600; }
+QLabel[rol="cifraMedia"] { font-size: 24px; font-weight: 600; }
+
+/* Avance por mes */
+QFrame[rol="filaMes"] { background: transparent; border-radius: 12px; }
+QFrame[rol="filaMes"]:hover { background: #F5F7FB; }
+QLabel[rol="nombreMes"] { font-weight: 600; }
+
+QLabel[rol="dias"] { font-size: 12.5px; font-weight: 600; }
+QLabel[rol="diasTarde"] { font-size: 12.5px; font-weight: 600; color: #DE4146; }
+
+/* Fechas */
+QFrame[rol="fechaItem"] { background: #F5F7FB; border: 1px solid #D3DBE7; border-radius: 14px; }
+QFrame[rol="fechaPronto"] { background: #1B2A4A; border: 1px solid #1B2A4A; border-radius: 14px; }
+QFrame[rol="fechaPronto"] QLabel { color: #FFFFFF; }
+QFrame[rol="fechaPronto"] QLabel[rol="sub"] { color: #C9D3E6; }
+QFrame[rol="dia"] { background: #FFFFFF; border: 1px solid #D3DBE7; border-radius: 11px; }
+QFrame[rol="fechaPronto"] QFrame[rol="dia"] { background: #CDEB3A; border-color: #CDEB3A; }
+QFrame[rol="fechaPronto"] QFrame[rol="dia"] QLabel { color: #1B2A4A; }
+QLabel[rol="diaNum"] { font-size: 20px; font-weight: 600; }
+QLabel[rol="diaMes"] { font-size: 11px; color: #5A6782; letter-spacing: 1px; }
+QLabel[rol="tituloMes"] { font-size: 16px; font-weight: 600; padding: 8px 4px 0 4px; }
+QLabel[rol="diaGrande"] { background: #F5F7FB; border: 1px solid #D3DBE7; border-radius: 11px; font-weight: 600; }
+QLabel[rol="diaGrandePronto"] { background: #CDEB3A; border-radius: 11px; font-weight: 600; }
+
+/* ======================= Estados (sin puntos) ======================= */
+QLabel[rol="estado"] { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+QLabel[rol="estado"][estado="ok"]   { background: #CDEB3A; color: #1B2A4A; }
+QLabel[rol="estado"][estado="rev"]  { background: #F0A531; color: #3A2500; }
+QLabel[rol="estado"][estado="obs"]  { background: #DE4146; color: #FFFFFF; }
+QLabel[rol="estado"][estado="pend"] { background: #F5F7FB; color: #5A6782; border: 1px solid #D3DBE7; }
+
+/* ======================= Botones ======================= */
+QPushButton { border: none; border-radius: 11px; padding: 9px 16px; font-weight: 600; font-size: 13.5px; }
+QPushButton[rol="prim"], QPushButton[rol="primGrande"] { background: #CDEB3A; color: #1B2A4A; }
+QPushButton[rol="prim"]:hover, QPushButton[rol="primGrande"]:hover { background: #C1DF2E; }
+QPushButton[rol="osc"]  { background: #1B2A4A; color: #FFFFFF; }
+QPushButton[rol="osc"]:hover { background: #2A3D66; }
+QPushButton[rol="sec"]  { background: #FFFFFF; color: #1B2A4A; border: 1px solid #D3DBE7; }
+QPushButton[rol="sec"]:hover { background: #F5F7FB; }
+QPushButton[rol="secOsc"], QPushButton[rol="secOscGrande"] { background: transparent; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.35); }
+QPushButton[rol="secOsc"]:hover, QPushButton[rol="secOscGrande"]:hover { background: #2A3D66; }
+QPushButton[rol="primGrande"], QPushButton[rol="secOscGrande"] { padding: 12px 20px; font-size: 14.5px; }
+QPushButton[rol="lnk"] { background: transparent; color: #1B2A4A; padding: 4px 0; text-align: right; }
+QPushButton[rol="lnk"]:hover { text-decoration: underline; }
+QPushButton[rol="chip"] { background: #1B2A4A; color: #FFFFFF; padding: 7px 12px; border-radius: 10px; font-size: 13px; }
+QPushButton:disabled { background: #F5F7FB; color: #7A86A0; border: 1px solid #D3DBE7; }
+QPushButton:focus { outline: none; }
+
+/* ======================= Campos ======================= */
+QLineEdit[rol="buscador"], QLineEdit[rol="filtro"] {
+    background: #FFFFFF; border: 1px solid #D3DBE7; border-radius: 12px; padding: 9px 12px; font-size: 14px;
+    selection-background-color: #CDEB3A; selection-color: #1B2A4A;
+}
+QLineEdit[rol="filtro"] { background: #F5F7FB; }
+QLineEdit[rol="buscador"]:focus, QLineEdit[rol="filtro"]:focus { border: 2px solid #2A3D66; padding: 8px 11px; }
+QListWidget[rol="popupBusqueda"] {
+    background: #FFFFFF; border: 1px solid #D3DBE7; border-radius: 12px; padding: 4px; outline: none; font-size: 13.5px;
+}
+QListWidget[rol="popupBusqueda"]::item { padding: 6px 8px; border-radius: 8px; min-height: 34px; }
+QListWidget[rol="popupBusqueda"]::item:hover, QListWidget[rol="popupBusqueda"]::item:selected { background: #F5F7FB; color: #1B2A4A; }
+
+QLabel[rol="campoEti"] { font-size: 13px; font-weight: 600; }
+QLineEdit[rol="campo"], QComboBox[rol="campo"], QDateEdit[rol="campo"], QPlainTextEdit[rol="campo"],
+QDoubleSpinBox[rol="campo"], QDialog QPlainTextEdit, QDialog QDoubleSpinBox {
+    background: #FFFFFF; border: 1px solid #D3DBE7; border-radius: 10px; padding: 8px 10px; font-size: 14px;
+    selection-background-color: #CDEB3A; selection-color: #1B2A4A;
+}
+QLineEdit[rol="campo"]:focus, QComboBox[rol="campo"]:focus, QDateEdit[rol="campo"]:focus,
+QPlainTextEdit[rol="campo"]:focus, QDoubleSpinBox[rol="campo"]:focus, QDialog QPlainTextEdit:focus, QDialog QDoubleSpinBox:focus { border: 2px solid #2A3D66; }
+QLineEdit:disabled, QComboBox:disabled { background: #F5F7FB; color: #5A6782; }
+QDialog { background: #FFFFFF; }
+
+QComboBox[rol="selector"] {
+    background: #FFFFFF; border: 1px solid #D3DBE7; border-radius: 12px; padding: 9px 12px; font-weight: 600; min-width: 112px;
+}
+QComboBox::drop-down { border: none; width: 26px; }
+QComboBox::down-arrow { image: url(:/iconos/chevron-down.svg); width: 14px; height: 14px; }
+QComboBox QAbstractItemView {
+    background: #FFFFFF; border: 1px solid #D3DBE7; border-radius: 10px; padding: 4px; outline: none;
+    selection-background-color: #F5F7FB; selection-color: #1B2A4A;
+}
+
+/* ======================= Pestañas y píldoras ======================= */
+QFrame[rol="pestanas"], QFrame[rol="pildoras"] { background: #FFFFFF; border: 1px solid #D3DBE7; border-radius: 14px; }
+QFrame[rol="pildoras"] { background: #F5F7FB; border-radius: 12px; }
+QPushButton[rol="pestana"], QPushButton[rol="pildora"] {
+    background: transparent; color: #5A6782; font-weight: 500; padding: 8px 9px; border-radius: 10px;
+}
+QPushButton[rol="pildora"] { padding: 6px 12px; border-radius: 9px; }
+QPushButton[rol="pestana"]:hover, QPushButton[rol="pildora"]:hover { background: #F5F7FB; color: #1B2A4A; }
+QPushButton[rol="pestana"]:checked, QPushButton[rol="pildora"]:checked { background: #1B2A4A; color: #FFFFFF; font-weight: 600; }
+
+/* ======================= Seguimiento: lista marina ======================= */
+QFrame[rol="panelLista"] { background: #1B2A4A; border-radius: 20px; }
+QFrame[rol="panelLista"] QLabel { color: #FFFFFF; }
+QLabel[rol="tituloLista"] { font-size: 15px; font-weight: 600; }
+QFrame[rol="panelLista"] QLabel[rol="subLista"] { color: #C9D3E6; font-size: 12.5px; }
+QListWidget[rol="listaResidentes"] { background: transparent; border: none; outline: none; }
+QListWidget[rol="listaResidentes"]::item { background: transparent; border: none; }
+QListWidget[rol="listaResidentes"]::item:selected { background: transparent; }
+QFrame[rol="filaResidente"] { background: transparent; border-radius: 13px; }
+QFrame[rol="filaResidente"]:hover { background: #2A3D66; }
+QFrame[rol="filaResidente"][sel="true"] { background: #FFFFFF; }
+QLabel[rol="iniLista"] { background: #2A3D66; color: #FFFFFF; border-radius: 18px; font-size: 12px; font-weight: 600; }
+QFrame[rol="filaResidente"][sel="true"] QLabel[rol="iniLista"] { background: #1B2A4A; }
+QLabel[rol="nomLista"] { font-size: 14px; font-weight: 600; }
+QFrame[rol="panelLista"] QLabel[rol="matLista"] { font-family: "Fira Code"; font-size: 11.5px; color: #C9D3E6; }
+QFrame[rol="panelLista"] QLabel[rol="queLista"] { font-size: 12px; color: #C9D3E6; }
+QFrame[rol="panelLista"] QLabel[rol="queListaAtr"] { font-size: 12px; color: #FFB4B6; }
+QFrame[rol="panelLista"] QFrame[rol="filaResidente"][sel="true"] QLabel { color: #1B2A4A; }
+QFrame[rol="panelLista"] QFrame[rol="filaResidente"][sel="true"] QLabel[rol="matLista"],
+QFrame[rol="panelLista"] QFrame[rol="filaResidente"][sel="true"] QLabel[rol="queLista"] { color: #5A6782; }
+QFrame[rol="panelLista"] QFrame[rol="filaResidente"][sel="true"] QLabel[rol="queListaAtr"] { color: #DE4146; }
+QFrame[rol="panelLista"] QFrame[rol="filaResidente"][sel="true"] QLabel[rol="iniLista"] { color: #FFFFFF; }
+
+/* Expediente */
+QLabel[rol="nombreExp"] { font-size: 24px; font-weight: 600; }
+
+/* Tu siguiente paso (bloque marino) */
+QFrame[rol="paso"], QFrame[rol="pasoAlDia"] { background: #1B2A4A; border-radius: 18px; }
+QFrame[rol="pasoAlDia"] { background: #FFFFFF; border: 1px solid #D3DBE7; }
+QFrame[rol="paso"] QLabel { color: #FFFFFF; }
+QLabel[rol="pasoIcono"] { background: #CDEB3A; border-radius: 14px; }
+QFrame[rol="paso"] QLabel[rol="pasoEti"] { color: #CDEB3A; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+QFrame[rol="pasoAlDia"] QLabel[rol="pasoEti"] { color: #5A6782; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+QLabel[rol="pasoTitulo"] { font-size: 20px; font-weight: 600; }
+QFrame[rol="paso"] QLabel[rol="pasoTexto"] { color: #C9D3E6; font-size: 14px; }
+QFrame[rol="pasoAlDia"] QLabel[rol="pasoTexto"] { color: #5A6782; font-size: 14px; }
+QFrame[rol="pasoArchivo"] { background: #2A3D66; border-radius: 12px; }
+QLabel[rol="pasoArchNombre"] { font-weight: 600; }
+QFrame[rol="paso"] QLabel[rol="pasoArchDato"] { font-family: "Fira Code"; font-size: 12px; color: #C9D3E6; }
+
+/* Calificaciones */
+QFrame[rol="ev"], QFrame[rol="evProx"], QFrame[rol="evFalta"] { background: #FFFFFF; border: 1px solid #D3DBE7; border-radius: 14px; }
+QFrame[rol="evProx"] { border: 2px solid #F0A531; }
+QFrame[rol="evFalta"] { background: #F5F7FB; }
+QLabel[rol="evNum"] { font-size: 13px; color: #5A6782; font-weight: 500; }
+QLabel[rol="evCal"] { font-size: 30px; font-weight: 600; }
+QLabel[rol="evTexto"] { font-size: 18px; font-weight: 600; }
+QLabel[rol="evApagado"] { font-size: 18px; font-weight: 600; color: #7A86A0; }
+QLabel[rol="evAviso"] { font-size: 12.5px; font-weight: 600; }
+
+/* Documentos */
+QFrame[rol="doc"], QFrame[rol="docSel"] { background: transparent; border-radius: 12px; }
+QFrame[rol="doc"]:hover { background: #F5F7FB; }
+QFrame[rol="docSel"] { background: #F5F7FB; }
+QLabel[rol="turno"] { font-size: 13px; font-weight: 600; }
+
+/* Catálogos */
+QLabel[rol="claveProyecto"] { background: #F5F7FB; border: 1px solid #D3DBE7; border-radius: 10px; font-family: "Fira Code"; font-size: 12px; padding: 10px 4px; }
+
+/* Reportes */
+QPushButton[rol="tarjetaReporte"] { background: #FFFFFF; border: 1px solid #D3DBE7; border-radius: 18px; text-align: left; padding: 0; }
+QPushButton[rol="tarjetaReporte"]:hover { border-color: #9FAEC4; }
+QPushButton[rol="tarjetaReporte"] QLabel[rol="fuerte"] { color: #1B2A4A; }
+QPushButton[rol="tarjetaReporte"] QLabel[rol="min"] { color: #5A6782; }
+QPushButton[rol="tarjetaReporte"][activa="true"] { background: #1B2A4A; border-color: #1B2A4A; }
+QPushButton[rol="tarjetaReporte"][activa="true"] QLabel[rol="fuerte"] { color: #FFFFFF; }
+QPushButton[rol="tarjetaReporte"][activa="true"] QLabel[rol="min"] { color: #C9D3E6; }
+QTableWidget[rol="tabla"] {
+    background: #FFFFFF; border: none; font-size: 13.5px; alternate-background-color: #F5F7FB;
+    selection-background-color: #E3E9F2; selection-color: #1B2A4A; outline: none;
+}
+QTableWidget[rol="tabla"]::item { padding: 0 10px; }
+QHeaderView::section {
+    background: #FFFFFF; color: #5A6782; border: none; border-bottom: 1px solid #D3DBE7;
+    padding: 8px 10px; font-size: 12.5px; font-weight: 600;
+}
+
+/* ======================= Panel lateral de formularios ======================= */
+QFrame[rol="panelLateral"] { background: #FFFFFF; border-top-left-radius: 20px; border-bottom-left-radius: 20px; }
+QScrollArea[rol="panelScroll"], QScrollArea[rol="panelScroll"] > QWidget > QWidget { background: transparent; }
+QPushButton[rol="cerrarPanel"] { background: transparent; border: none; border-radius: 10px; padding: 0; }
+QPushButton[rol="cerrarPanel"]:hover { background: #F5F7FB; }

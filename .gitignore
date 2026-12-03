@@ -1,0 +1,18 @@
+# Compilación
+build/
+out/
+.vs/
+CMakeUserPresets.json
+*.user
+
+# vcpkg
+vcpkg_installed/
+
+# Configuración local (contiene contraseñas): solo se sube config.ejemplo.ini
+config.ini
+
+# Documentos de prueba cargados por la app
+documentos/
+
+# Instalador: binarios de terceros (vc_redist.x64.exe)
+installer/terceros/
